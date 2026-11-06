@@ -43,6 +43,12 @@
   margin-bottom: 2rem;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
 .catalog h1 {
   font-size: 1.75rem;
   font-weight: 700;
@@ -89,6 +95,11 @@
   margin-bottom: 2rem;
 }
 
+.edit-product-box {
+  background: #EFF6FF;
+  border-color: #BFDBFE;
+}
+
 .create-product-box h3 {
   font-size: 1.1rem;
   font-weight: 700;
@@ -108,12 +119,12 @@
   flex-direction: column;
   gap: 0.4rem;
   flex: 1;
-  min-width: 140px;
+  min-width: 120px;
 }
 
 .flex-2 {
   flex: 2;
-  min-width: 220px;
+  min-width: 200px;
 }
 
 .form-group label {
@@ -145,7 +156,7 @@ input:focus {
   color: white;
   border: none;
   border-radius: 0.5rem;
-  padding: 0.65rem 1.4rem;
+  padding: 0.65rem 1.25rem;
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
@@ -212,6 +223,12 @@ tr:hover td {
   color: #1E293B;
 }
 
+.col-desc {
+  font-size: 0.8rem;
+  color: #64748B;
+  margin-top: 0.2rem;
+}
+
 .col-price {
   font-family: monospace;
   font-weight: 700;
@@ -272,17 +289,7 @@ tr:hover td {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-}
-
-.badge-operator {
-  display: inline-block;
-  padding: 0.25rem 0.6rem;
-  border-radius: 0.4rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  background: #EFF6FF;
-  color: #2563EB;
-  border: 1px solid #BFDBFE;
+  flex-wrap: wrap;
 }
 
 .badge-consult {
@@ -294,6 +301,23 @@ tr:hover td {
   background: #F0FDF4;
   color: #16A34A;
   border: 1px solid #BBF7D0;
+}
+
+.btn-edit {
+  padding: 0.4rem 0.75rem;
+  border-radius: 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid #BFDBFE;
+  background: #EFF6FF;
+  color: #1D4ED8;
+  transition: all 0.15s ease;
+}
+
+.btn-edit:hover {
+  background: #2563EB;
+  color: white;
 }
 
 .btn-order-now {

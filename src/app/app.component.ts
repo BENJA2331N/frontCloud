@@ -5,6 +5,7 @@ import { MsalService, MsalBroadcastService, MSAL_GUARD_CONFIG } from '@azure/msa
 import { InteractionStatus, EventType, EventMessage, AuthenticationResult } from '@azure/msal-browser';
 import { Subject, filter, takeUntil } from 'rxjs';
 import { AuthService } from './services/auth.service';
+import { CartService } from './services/cart.service';
 
 @Component({
   selector: 'app-root',
@@ -15,6 +16,7 @@ import { AuthService } from './services/auth.service';
 })
 export class AppComponent implements OnInit, OnDestroy {
   public authService = inject(AuthService);
+  public cart = inject(CartService);
   private msalService = inject(MsalService);
   private broadcastService = inject(MsalBroadcastService);
   private router = inject(Router);
@@ -26,7 +28,7 @@ export class AppComponent implements OnInit, OnDestroy {
       next: (result: AuthenticationResult | null) => {
         if (result && result.account) {
           this.msalService.instance.setActiveAccount(result.account);
-          this.router.navigate(['/dashboard']);
+          this.router.navigate(['/inicio']);
         }
       },
       error: (err: unknown) => {
@@ -49,7 +51,7 @@ export class AppComponent implements OnInit, OnDestroy {
           }
           const currentUrl = this.router.url;
           if (currentUrl === '/login' || currentUrl === '/' || currentUrl.startsWith('/login')) {
-            this.router.navigate(['/dashboard']);
+            this.router.navigate(['/inicio']);
           }
         }
       });
@@ -64,7 +66,7 @@ export class AppComponent implements OnInit, OnDestroy {
         const payload = result.payload as AuthenticationResult;
         if (payload?.account) {
           this.msalService.instance.setActiveAccount(payload.account);
-          this.router.navigate(['/dashboard']);
+          this.router.navigate(['/inicio']);
         }
       });
   }

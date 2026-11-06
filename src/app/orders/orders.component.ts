@@ -84,9 +84,14 @@ export class OrdersComponent implements OnInit {
   }
 
   cargarPedidos() {
+    if (!this.authService.isLoggedIn()) {
+      this.orders = [];
+      this.loading = false;
+      return;
+    }
     this.loading = true;
     // Operador ve todas las órdenes; Cliente y Admin ven sus propias órdenes
-    const obs = this.authService.isOperador()
+    const obs = (this.authService.isOperador() || this.authService.isAdmin())
       ? this.ordersService.getAll()
       : this.ordersService.getMine();
 
@@ -110,6 +115,11 @@ export class OrdersComponent implements OnInit {
       return;
     }
 
+    if (this.selectedProduct && this.nuevaCantidad > this.selectedProduct.stock) {
+      this.showFeedback('Solo hay ' + this.selectedProduct.stock + ' unidad(es) disponible(s) de este producto');
+      return;
+    }
+
     const nuevo: Order = {
       items: [{
         productoId: this.nuevoProductoId,
@@ -120,6 +130,8 @@ export class OrdersComponent implements OnInit {
 
     this.ordersService.create(nuevo).subscribe({
       next: () => {
+        this.catalogService.reserveStock([{ productoId: this.nuevoProductoId, cantidad: this.nuevaCantidad }]);
+        this.cargarCatalogo();
         this.nuevoProductoId = 0;
         this.selectedProduct = null;
         this.nuevaCantidad = 1;

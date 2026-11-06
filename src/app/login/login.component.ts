@@ -1,12 +1,12 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   template: `
     <div class="login-wrapper">
       <div class="login-glass-card">
@@ -25,13 +25,8 @@ import { AuthService } from '../services/auth.service';
         </div>
 
         <div class="login-body">
-          <div class="status-indicator">
-            <span class="dot"></span>
-            <span>Inicio de sesión requerido</span>
-          </div>
-
           <p class="login-desc">
-            Accede de forma segura a tus pedidos, catálogo y panel de administración corporativo mediante SSO institucional.
+            Accede a tus pedidos y panel de administración corporativo mediante SSO institucional, o explora directamente los productos del catálogo.
           </p>
 
           <button id="login-btn" class="ms-login-button" (click)="login()">
@@ -43,6 +38,10 @@ import { AuthService } from '../services/auth.service';
             </svg>
             <span>Iniciar sesión con Microsoft</span>
           </button>
+
+          <a routerLink="/catalog" class="catalog-link-button">
+            <span>📋 Ver Catálogo de Productos</span>
+          </a>
 
           <div class="mfa-callout">
             <div class="mfa-title">
@@ -119,22 +118,6 @@ import { AuthService } from '../services/auth.service';
       font-size: 0.9rem;
       color: #94a3b8;
     }
-    .status-indicator {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      font-size: 0.85rem;
-      color: #f59e0b;
-      margin-bottom: 1rem;
-    }
-    .status-indicator .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #f59e0b;
-      box-shadow: 0 0 8px #f59e0b;
-    }
     .login-desc {
       font-size: 0.925rem;
       line-height: 1.5;
@@ -166,6 +149,27 @@ import { AuthService } from '../services/auth.service';
     }
     .ms-login-button:active {
       transform: translateY(0);
+    }
+    .catalog-link-button {
+      margin-top: 0.85rem;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.8rem 1.5rem;
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 0.75rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      box-sizing: border-box;
+    }
+    .catalog-link-button:hover {
+      background: rgba(255, 255, 255, 0.15);
+      transform: translateY(-1px);
     }
     .mfa-callout {
       margin-top: 1.8rem;
@@ -205,7 +209,7 @@ export class LoginComponent implements OnInit {
 
   ngOnInit(): void {
     if (this.authService.isLoggedIn()) {
-      this.router.navigate(['/dashboard']);
+      this.router.navigate(['/inicio']);
     }
   }
 

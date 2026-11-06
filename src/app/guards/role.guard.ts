@@ -9,7 +9,7 @@ export const roleGuard: CanActivateFn = (route) => {
 
   const tienePermiso = requiredRoles.some((r) => authService.hasRole(r));
   if (!tienePermiso) {
-    router.navigate(['/dashboard']);
+    router.navigate(['/inicio']);
     return false;
   }
   return true;

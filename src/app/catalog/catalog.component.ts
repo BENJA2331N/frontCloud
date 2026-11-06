@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { CatalogService, Product } from '../services/catalog.service';
 import { AuthService } from '../services/auth.service';
+import { CartService } from '../services/cart.service';
 
 @Component({
   selector: 'app-catalog',
@@ -17,9 +18,11 @@ export class CatalogComponent implements OnInit {
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
   authService = inject(AuthService);
+  cart = inject(CartService);
 
   products: Product[] = [];
-  nuevoProducto: Product = { nombre: '', precio: 0, stock: 0 };
+  nuevoProducto: Product = { nombre: '', descripcion: '', precio: 0, stock: 0 };
+  editandoProducto: Product | null = null;
   loading = false;
   feedbackMessage = '';
 
@@ -49,13 +52,38 @@ export class CatalogComponent implements OnInit {
     if (!this.nuevoProducto.nombre.trim() || this.nuevoProducto.precio <= 0) return;
     this.catalogService.create(this.nuevoProducto).subscribe({
       next: () => {
-        this.nuevoProducto = { nombre: '', precio: 0, stock: 0 };
+        this.nuevoProducto = { nombre: '', descripcion: '', precio: 0, stock: 0 };
         this.showFeedback('¡Producto agregado exitosamente!');
         this.cargarProductos();
       },
       error: (err) => {
         console.error('Error creando producto', err);
         this.showFeedback('Error al agregar el producto');
+      }
+    });
+  }
+
+  iniciarEdicion(producto: Product) {
+    this.editandoProducto = { ...producto };
+  }
+
+  cancelarEdicion() {
+    this.editandoProducto = null;
+  }
+
+  guardarEdicion() {
+    if (!this.editandoProducto || !this.editandoProducto.id) return;
+    if (!this.editandoProducto.nombre.trim() || this.editandoProducto.precio <= 0) return;
+
+    this.catalogService.update(this.editandoProducto.id, this.editandoProducto).subscribe({
+      next: () => {
+        this.showFeedback(`Producto "${this.editandoProducto?.nombre}" actualizado correctamente`);
+        this.editandoProducto = null;
+        this.cargarProductos();
+      },
+      error: (err) => {
+        console.error('Error actualizando producto', err);
+        this.showFeedback('Error al actualizar el producto');
       }
     });
   }
@@ -90,6 +118,11 @@ export class CatalogComponent implements OnInit {
     });
   }
 
+  agregarAlCarrito(producto: Product) {
+    const r = this.cart.add(producto, 1);
+    this.showFeedback(r.message);
+  }
+
   pedirProducto(producto: Product) {
     this.router.navigate(['/orders'], { queryParams: { productoId: producto.id, precio: producto.precio } });
   }
@@ -99,4 +132,3 @@ export class CatalogComponent implements OnInit {
     setTimeout(() => (this.feedbackMessage = ''), 3500);
   }
 }
-

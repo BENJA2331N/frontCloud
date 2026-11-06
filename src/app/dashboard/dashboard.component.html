@@ -2,35 +2,30 @@
   <header class="dashboard-header">
     <div class="user-badge">
       <div class="avatar">
-        {{ authService.isLoggedIn() ? nombreUsuario.charAt(0).toUpperCase() : 'C' }}
+        {{ authService.isLoggedIn() ? nombreUsuario.charAt(0).toUpperCase() : 'P' }}
       </div>
       <div>
         <h1>{{ authService.isLoggedIn() ? 'Bienvenido, ' + nombreUsuario : 'Bienvenido a Pedidos360 Cloud' }}</h1>
         <p class="subtitle">
-          {{ authService.isLoggedIn() ? 'Sesión autenticada mediante Microsoft Entra ID' : 'Portal Público de Productos y Catálogo Cloud' }}
+          {{ authService.isLoggedIn() ? 'Sesión autenticada mediante Microsoft Entra ID' : 'Catálogo de Productos y Gestión de Pedidos en la Nube' }}
         </p>
       </div>
     </div>
   </header>
 
-  <section *ngIf="authService.isLoggedIn()" class="claims-box">
-    <p><strong>Roles (claim roles):</strong> {{ authService.getRoles().join(', ') }}</p>
-    <p><strong>Scopes (claim scp):</strong> {{ scopes().length > 0 ? scopes().join(', ') : 'sin scopes' }}</p>
-  </section>
-
-  <div class="panels-container">
+  <div class="panels-container" *ngIf="authService.isLoggedIn()">
     <!-- Panel Administrador (Solo si está logueado como ADMIN) -->
-    <div *ngIf="authService.isLoggedIn() && authService.isAdmin()" class="panel-card admin-card">
+    <div *ngIf="authService.isAdmin()" class="panel-card admin-card">
       <div class="panel-icon">🛡️</div>
       <div class="panel-body">
         <h2>Panel Administrador</h2>
-        <p>Control centralizado: alta de productos en el catálogo, auditoría global y creación de pedidos corporativos.</p>
+        <p>Control centralizado: alta, edición y eliminación de productos en el catálogo, auditoría global y creación de pedidos corporativos.</p>
       </div>
       <span class="role-pill pill-admin">ADMIN</span>
     </div>
 
     <!-- Panel Operador (Solo si está logueado como OPERADOR) -->
-    <div *ngIf="authService.isLoggedIn() && authService.isOperador()" class="panel-card operator-card">
+    <div *ngIf="authService.isOperador()" class="panel-card operator-card">
       <div class="panel-icon">⚡</div>
       <div class="panel-body">
         <h2>Panel Operador</h2>
@@ -39,39 +34,72 @@
       <span class="role-pill pill-operator">OPERADOR</span>
     </div>
 
-    <!-- Panel Cliente (Si está logueado como CLIENTE o en modo visitante) -->
-    <div *ngIf="!authService.isLoggedIn() || authService.isCliente()" class="panel-card client-card">
-      <div class="panel-icon">🛒</div>
+    <!-- Panel Cliente (Si está logueado como CLIENTE) -->
+    <div *ngIf="authService.isCliente()" class="panel-card client-card">
+      <div class="panel-icon">🛍️</div>
       <div class="panel-body">
-        <h2>Panel Cliente {{ !authService.isLoggedIn() ? '(Modo Consulta)' : '' }}</h2>
-        <p>
-          {{ !authService.isLoggedIn() 
-              ? 'Explora el catálogo de productos disponible. Para gestionar pedidos o administrar el sistema, inicia sesión con tu cuenta Microsoft.' 
-              : 'Portal cliente: consulta el catálogo y revisa el seguimiento de tus pedidos en tiempo real.' }}
-        </p>
+        <h2>Panel Cliente</h2>
+        <p>Portal cliente: explora el catálogo, arma tu carrito y revisa el seguimiento de tus pedidos.</p>
       </div>
       <span class="role-pill pill-client">CLIENTE</span>
     </div>
   </div>
 
-  <nav class="nav-actions">
-    <!-- Enlaces según estado de autenticación -->
-    <a routerLink="/catalog" class="btn btn-secondary">
-      <span class="btn-icon">📋</span> Ver Catálogo
+  <!-- Vista directa de productos en la página de inicio -->
+  <section class="catalog-preview-section">
+    <div class="preview-header">
+      <div>
+        <h2>Productos en Catálogo</h2>
+        <p class="preview-subtitle">Vistazo rápido de los artículos disponibles actualmente</p>
+      </div>
+      <a routerLink="/catalog" class="link-full-catalog">
+        {{ authService.isAdmin() ? 'Administrar Catálogo Completo →' : 'Ver Catálogo Completo →' }}
+      </a>
+    </div>
+
+    <div *ngIf="loadingProducts" class="preview-loading">
+      Cargando productos del catálogo...
+    </div>
+
+    <div *ngIf="!loadingProducts && products.length > 0" class="products-grid">
+      <div *ngFor="let p of products" class="product-card">
+        <div class="product-card-top">
+          <span class="product-id">#{{ p.id }}</span>
+          <span class="product-stock" [class.low-stock]="p.stock < 5">{{ p.stock > 0 ? p.stock + ' en stock' : 'Sin stock' }}</span>
+        </div>
+        <h3 class="product-title">{{ p.nombre }}</h3>
+        <p *ngIf="p.descripcion" class="product-desc">{{ p.descripcion }}</p>
+        <div class="product-card-footer">
+          <span class="product-price">{{ p.precio | currency:'CLP':'$':'1.0-0' }}</span>
+          <a routerLink="/catalog" class="btn-detail">Ver detalle</a>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="!loadingProducts && products.length === 0" class="preview-empty">
+      No hay productos cargados en este momento.
+    </div>
+  </section>
+
+  <div class="quick-actions">
+    <a routerLink="/catalog" class="action-btn btn-primary">
+      <span class="btn-icon">📋</span>
+      <span>{{ authService.isAdmin() ? 'Gestionar Catálogo' : (authService.isOperador() ? 'Consultar Catálogo y Stock' : 'Ver Catálogo') }}</span>
     </a>
 
-    <a *ngIf="authService.isLoggedIn()" routerLink="/orders" class="btn btn-primary">
-      <span class="btn-icon">📦</span> {{ authService.isOperador() ? 'Gestionar Pedidos' : 'Mis Pedidos' }}
+    <a *ngIf="!authService.isAdmin() && !authService.isOperador()" routerLink="/cart" class="action-btn btn-secondary">
+      <span class="btn-icon">🛒</span>
+      <span>Ir a mi carrito</span>
     </a>
 
-    <button *ngIf="!authService.isLoggedIn()" (click)="authService.login()" class="btn btn-primary">
-      <span class="btn-icon">🔐</span> Iniciar Sesión con Microsoft
-    </button>
+    <a *ngIf="authService.isLoggedIn()" routerLink="/orders" class="action-btn btn-secondary">
+      <span class="btn-icon">📦</span>
+      <span>{{ authService.isOperador() || authService.isAdmin() ? 'Gestionar Todas las Órdenes' : 'Ver Mis Pedidos' }}</span>
+    </a>
 
-    <button *ngIf="authService.isLoggedIn()" (click)="authService.logout()" class="btn btn-logout">
-      <span class="btn-icon">🚪</span> Cerrar sesión
+    <button *ngIf="!authService.isLoggedIn()" (click)="authService.login()" class="action-btn btn-login-cta">
+      <span class="btn-icon">🔐</span>
+      <span>Iniciar Sesión corporativa</span>
     </button>
-  </nav>
+  </div>
 </div>
-
-

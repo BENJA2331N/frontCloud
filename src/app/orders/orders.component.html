@@ -1,7 +1,7 @@
 <div class="orders">
   <div class="header-nav">
-    <a routerLink="/dashboard" class="back-link">
-      <span class="arrow">←</span> Volver al Dashboard
+    <a routerLink="/inicio" class="back-link">
+      <span class="arrow">←</span> Volver al Inicio
     </a>
   </div>
 
@@ -74,7 +74,7 @@
   </div>
 
   <!-- Aviso informativo para rol Cliente (sin permiso de creación) -->
-  <div *ngIf="!canCreateOrder" class="client-order-notice">
+  <div *ngIf="authService.isLoggedIn() && !canCreateOrder" class="client-order-notice">
     <div class="notice-icon">📋</div>
     <div class="notice-info">
       <h4>Portal de Pedidos — Modo Consulta Cliente</h4>
@@ -82,7 +82,15 @@
     </div>
   </div>
 
-  <div class="table-container">
+  <div *ngIf="!authService.isLoggedIn()" class="client-order-notice">
+    <div class="notice-info">
+      <h4>Inicia sesi&oacute;n para ver tus pedidos</h4>
+      <p>Puedes explorar el cat&aacute;logo y armar tu carrito sin cuenta. Para consultar el historial de tus compras necesitas iniciar sesi&oacute;n.</p>
+      <button (click)="authService.login()" class="btn-create">Iniciar sesi&oacute;n</button>
+    </div>
+  </div>
+
+  <div *ngIf="authService.isLoggedIn()" class="table-container">
     <table>
       <thead>
         <tr>

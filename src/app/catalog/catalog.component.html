@@ -1,7 +1,7 @@
 <div class="catalog">
   <div class="header-nav">
-    <a routerLink="/dashboard" class="back-link">
-      <span class="arrow">←</span> Volver al Dashboard
+    <a routerLink="/inicio" class="back-link">
+      <span class="arrow">←</span> Volver al Inicio
     </a>
   </div>
 
@@ -10,8 +10,13 @@
       <h1>Catálogo de Productos</h1>
       <p class="subtitle">Inventario central y precios administrados en la nube</p>
     </div>
-    <div class="header-badge">
-      Items: <strong>{{ products.length }}</strong>
+    <div class="header-actions">
+      <div class="header-badge">
+        Items: <strong>{{ products.length }}</strong>
+      </div>
+      <button *ngIf="!authService.isLoggedIn()" (click)="authService.login()" class="btn-add">
+        🔐 Iniciar Sesión
+      </button>
     </div>
   </div>
 
@@ -19,13 +24,17 @@
     {{ feedbackMessage }}
   </div>
 
-  <!-- Crear producto: solo ADMIN (y operario con permiso específico si configurado) -->
-  <div *ngIf="authService.isAdmin()" class="create-product-box">
+  <!-- Crear producto: solo ADMIN -->
+  <div *ngIf="authService.isAdmin() && !editandoProducto" class="create-product-box">
     <h3>Nuevo Producto</h3>
     <div class="input-row">
       <div class="form-group flex-2">
         <label>Nombre del Producto</label>
         <input [(ngModel)]="nuevoProducto.nombre" placeholder="Ej. Laptop Dell Precision 5570">
+      </div>
+      <div class="form-group flex-2">
+        <label>Descripción</label>
+        <input [(ngModel)]="nuevoProducto.descripcion" placeholder="Ej. Core i7, 32GB RAM, 1TB SSD">
       </div>
       <div class="form-group">
         <label>Precio ($ CLP)</label>
@@ -36,7 +45,36 @@
         <input type="number" [(ngModel)]="nuevoProducto.stock" placeholder="15" min="0">
       </div>
       <button (click)="crearProducto()" class="btn-add">
-        <span>+</span> Crear Producto
+        <span>+</span> Agregar
+      </button>
+    </div>
+  </div>
+
+  <!-- Editar producto: ADMIN u OPERADOR -->
+  <div *ngIf="(authService.isAdmin() || authService.isOperador()) && editandoProducto" class="create-product-box edit-product-box">
+    <h3>Modificar Producto #{{ editandoProducto.id }}</h3>
+    <div class="input-row">
+      <div class="form-group flex-2">
+        <label>Nombre del Producto</label>
+        <input [(ngModel)]="editandoProducto.nombre" placeholder="Nombre del producto">
+      </div>
+      <div class="form-group flex-2">
+        <label>Descripción</label>
+        <input [(ngModel)]="editandoProducto.descripcion" placeholder="Descripción">
+      </div>
+      <div class="form-group">
+        <label>Precio ($ CLP)</label>
+        <input type="number" [(ngModel)]="editandoProducto.precio" min="1" step="100">
+      </div>
+      <div class="form-group">
+        <label>Stock</label>
+        <input type="number" [(ngModel)]="editandoProducto.stock" min="0">
+      </div>
+      <button (click)="guardarEdicion()" class="btn-add">
+        Guardar
+      </button>
+      <button (click)="cancelarEdicion()" class="btn-delete">
+        Cancelar
       </button>
     </div>
   </div>
@@ -46,7 +84,7 @@
       <thead>
         <tr>
           <th>ID</th>
-          <th>Nombre</th>
+          <th>Producto</th>
           <th>Precio</th>
           <th>Stock</th>
           <th>Acciones</th>
@@ -55,7 +93,10 @@
       <tbody>
         <tr *ngFor="let p of products">
           <td class="col-id">#{{ p.id }}</td>
-          <td class="col-name">{{ p.nombre }}</td>
+          <td>
+            <div class="col-name">{{ p.nombre }}</div>
+            <div *ngIf="p.descripcion" class="col-desc">{{ p.descripcion }}</div>
+          </td>
           <td class="col-price">{{ p.precio | currency:'CLP':'$':'1.0-0' }}</td>
           <td>
             <div class="stock-control">
@@ -76,18 +117,25 @@
             </div>
           </td>
           <td class="actions-cell">
+            <!-- Admin / Operador: Modificar producto -->
+            <button *ngIf="authService.isAdmin() || authService.isOperador()" (click)="iniciarEdicion(p)" class="btn-edit" title="Modificar producto">
+              ✏️ Editar
+            </button>
             <!-- Admin: Eliminar producto -->
             <button *ngIf="authService.isAdmin()" (click)="eliminarProducto(p.id!)" class="btn-delete" title="Eliminar producto">
-              Eliminar
+              🗑️ Eliminar
             </button>
             <!-- Admin u Operador: Crear orden con este producto -->
             <button *ngIf="authService.isAdmin() || authService.isOperador()" (click)="pedirProducto(p)" class="btn-order-now">
               📦 Ordenar item
             </button>
-            <!-- Cliente o Invitado: Modo Consulta / Catálogo -->
+            <!-- Vista Pública / Cliente: Estado de disponibilidad -->
             <span *ngIf="!authService.isAdmin() && !authService.isOperador()" class="badge-consult">
-              Disponible
+              {{ p.stock > 0 ? 'Disponible' : 'Sin stock' }}
             </span>
+            <button *ngIf="!authService.isAdmin() && !authService.isOperador()" (click)="agregarAlCarrito(p)" class="btn-order-now" [disabled]="p.stock <= 0">
+              &#128722; Agregar al carrito
+            </button>
           </td>
         </tr>
         <tr *ngIf="products.length === 0">
@@ -100,4 +148,3 @@
     </table>
   </div>
 </div>
-
