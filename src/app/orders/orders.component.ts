@@ -39,7 +39,6 @@ export class OrdersComponent implements OnInit {
     this.catalogService.getAll().subscribe({
       next: (prods) => {
         this.products = prods || [];
-        // Si venía un queryParam y ya cargó el catálogo, sincronizar
         if (this.nuevoProductoId) {
           this.onProductSelected(this.nuevoProductoId);
         }
@@ -90,7 +89,6 @@ export class OrdersComponent implements OnInit {
       return;
     }
     this.loading = true;
-    // Operador ve todas las órdenes; Cliente y Admin ven sus propias órdenes
     const obs = (this.authService.isOperador() || this.authService.isAdmin())
       ? this.ordersService.getAll()
       : this.ordersService.getMine();
@@ -130,13 +128,12 @@ export class OrdersComponent implements OnInit {
 
     this.ordersService.create(nuevo).subscribe({
       next: () => {
-        this.catalogService.reserveStock([{ productoId: this.nuevoProductoId, cantidad: this.nuevaCantidad }]);
         this.cargarCatalogo();
         this.nuevoProductoId = 0;
         this.selectedProduct = null;
         this.nuevaCantidad = 1;
         this.nuevoPrecioUnitario = 0;
-        this.showFeedback('¡Pedido creado exitosamente!');
+        this.showFeedback('¡Pedido creado exitosamente! (Notificación y ticket enviados por RabbitMQ)');
         this.cargarPedidos();
       },
       error: (err) => {
@@ -151,10 +148,12 @@ export class OrdersComponent implements OnInit {
       next: () => {
         this.showFeedback(`Estado de la orden #${id} actualizado a ${nuevoEstado}`);
         this.cargarPedidos();
+        this.cargarCatalogo();
       },
       error: (err) => {
         console.error('Error cambiando estado', err);
-        this.showFeedback('Error al cambiar el estado del pedido');
+        const msg = err?.error?.message || 'Error al cambiar el estado del pedido';
+        this.showFeedback(msg);
       }
     });
   }
@@ -174,7 +173,6 @@ export class OrdersComponent implements OnInit {
 
   private showFeedback(msg: string) {
     this.feedbackMessage = msg;
-    setTimeout(() => (this.feedbackMessage = ''), 3500);
+    setTimeout(() => (this.feedbackMessage = ''), 4000);
   }
 }
-

@@ -19,7 +19,7 @@
       <div class="panel-icon">🛡️</div>
       <div class="panel-body">
         <h2>Panel Administrador</h2>
-        <p>Control centralizado: alta, edición y eliminación de productos en el catálogo, auditoría global y creación de pedidos corporativos.</p>
+        <p>Control centralizado: alta, edición y eliminación de productos en el catálogo, administración de topología RabbitMQ (colas, exchanges y bindings) y gestión de órdenes.</p>
       </div>
       <span class="role-pill pill-admin">ADMIN</span>
     </div>
@@ -95,6 +95,11 @@
     <a *ngIf="authService.isLoggedIn()" routerLink="/orders" class="action-btn btn-secondary">
       <span class="btn-icon">📦</span>
       <span>{{ authService.isOperador() || authService.isAdmin() ? 'Gestionar Todas las Órdenes' : 'Ver Mis Pedidos' }}</span>
+    </a>
+
+    <a *ngIf="authService.isAdmin()" routerLink="/rabbit-admin" class="action-btn btn-secondary">
+      <span class="btn-icon">🐇</span>
+      <span>Administrar RabbitMQ</span>
     </a>
 
     <button *ngIf="!authService.isLoggedIn()" (click)="authService.login()" class="action-btn btn-login-cta">

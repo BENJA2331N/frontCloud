@@ -9,7 +9,7 @@
     <div>
       <h1>Gestión de Pedidos</h1>
       <p class="subtitle">
-        {{ authService.isOperador() ? 'Supervisión y control de todas las órdenes en el sistema' : 'Seguimiento en tiempo real de tus pedidos' }}
+        {{ (authService.isOperador() || authService.isAdmin()) ? 'Supervisión y control de todas las órdenes en el sistema' : 'Seguimiento en tiempo real de tus pedidos' }}
       </p>
     </div>
     <div class="header-badge">
@@ -21,7 +21,7 @@
     {{ feedbackMessage }}
   </div>
 
-  <!-- Crear nuevo pedido: solo ADMIN y OPERADOR según requerimiento -->
+  <!-- Crear nuevo pedido: ADMIN y OPERADOR -->
   <div *ngIf="canCreateOrder" class="create-order-box">
     <h3>Crear Nuevo Pedido</h3>
     
@@ -73,12 +73,12 @@
     </div>
   </div>
 
-  <!-- Aviso informativo para rol Cliente (sin permiso de creación) -->
+  <!-- Aviso informativo para rol Cliente (compra vía Carrito) -->
   <div *ngIf="authService.isLoggedIn() && !canCreateOrder" class="client-order-notice">
     <div class="notice-icon">📋</div>
     <div class="notice-info">
-      <h4>Portal de Pedidos — Modo Consulta Cliente</h4>
-      <p>La creación de órdenes está restringida a personal autorizado (<strong>Operador</strong> y <strong>Administrador</strong>). Aquí puedes consultar el historial y estado de tus compras.</p>
+      <h4>Portal de Pedidos — Modo Seguimiento Cliente</h4>
+      <p>Para realizar una nueva compra agrega productos desde el <strong>Catálogo</strong> a tu <strong>Carrito</strong>. Aquí puedes consultar el historial y estado de tus pedidos.</p>
     </div>
   </div>
 
@@ -119,13 +119,13 @@
             </span>
           </td>
           <td class="actions-cell">
-            <!-- Operador: puede cambiar estados según el ciclo de vida -->
-            <div *ngIf="authService.isOperador()" class="status-btn-group">
+            <!-- Operador / Admin: pueden avanzar o cancelar estados según el ciclo de vida -->
+            <div *ngIf="authService.isOperador() || authService.isAdmin()" class="status-btn-group">
               <button 
                 *ngIf="order.estado === 'PENDIENTE' || order.estado === 'CREADO' || !order.estado"
                 class="btn-action btn-accept" 
                 (click)="cambiarEstado(order.id!, 'ACEPTADO')"
-                title="Aceptar orden">Aceptar</button>
+                title="Aceptar orden y descontar stock">Aceptar</button>
               <button 
                 *ngIf="order.estado === 'ACEPTADO'"
                 class="btn-action btn-prep" 
@@ -149,13 +149,8 @@
             </div>
 
             <!-- Cliente: sólo seguimiento -->
-            <span *ngIf="authService.isCliente()" class="client-note">
+            <span *ngIf="!authService.isOperador() && !authService.isAdmin()" class="client-note">
               {{ order.estado === 'ENTREGADO' ? '✅ Entregado' : '🚚 En seguimiento' }}
-            </span>
-
-            <!-- Admin: auditoría -->
-            <span *ngIf="authService.isAdmin() && !authService.isOperador()" class="admin-note">
-              👁️ Solo lectura (Auditoría)
             </span>
           </td>
         </tr>
@@ -169,4 +164,3 @@
     </table>
   </div>
 </div>
-

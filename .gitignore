@@ -11,7 +11,12 @@
 npm-debug.log
 yarn-error.log
 
-# IDEs and editors
+# Environment & credentials
+.env
+.env.*
+!.env.example
+
+# IDEs, editors & agents
 .idea/
 .project
 .classpath
@@ -19,11 +24,10 @@ yarn-error.log
 *.launch
 .settings/
 *.sublime-workspace
-
-# Visual Studio Code
 .vscode/
 *.code-workspace
 .history/*
+.agents/
 
 # Miscellaneous
 /.angular/cache
