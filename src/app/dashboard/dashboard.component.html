@@ -102,6 +102,11 @@
       <span>Administrar RabbitMQ</span>
     </a>
 
+    <a *ngIf="authService.isAdmin()" routerLink="/kafka-admin" class="action-btn btn-secondary">
+      <span class="btn-icon">📡</span>
+      <span>Administrar Kafka</span>
+    </a>
+
     <button *ngIf="!authService.isLoggedIn()" (click)="authService.login()" class="action-btn btn-login-cta">
       <span class="btn-icon">🔐</span>
       <span>Iniciar Sesión corporativa</span>

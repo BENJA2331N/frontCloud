@@ -16,6 +16,7 @@
         <a routerLink="/catalog" routerLinkActive="active" class="nav-item">Catálogo</a>
         <a *ngIf="authService.isLoggedIn()" routerLink="/orders" routerLinkActive="active" class="nav-item">Pedidos</a>
         <a *ngIf="authService.isAdmin()" routerLink="/rabbit-admin" routerLinkActive="active" class="nav-item">RabbitMQ Admin</a>
+        <a *ngIf="authService.isAdmin()" routerLink="/kafka-admin" routerLinkActive="active" class="nav-item">Kafka Admin</a>
         <a *ngIf="!authService.isAdmin() && !authService.isOperador()" routerLink="/cart" routerLinkActive="active" class="nav-item">&#128722; Carrito ({{ cart.count() }})</a>
       </div>
     </div>

@@ -37,7 +37,11 @@ export function msalInterceptorConfigFactory(): MsalInterceptorConfiguration {
     [`${base}/api/catalog/*`, catalogResources],
     [`${base}/api/rabbit-admin`, environment.azure.protectedResourceScopes],
     [`${base}/api/rabbit-admin/*`, environment.azure.protectedResourceScopes],
-    [`${base}/api/rabbit-admin/*/*`, environment.azure.protectedResourceScopes]
+    [`${base}/api/rabbit-admin/*/*`, environment.azure.protectedResourceScopes],
+    [`${base}/api/kafka-admin`, environment.azure.protectedResourceScopes],
+    [`${base}/api/kafka-admin/*`, environment.azure.protectedResourceScopes],
+    [`${base}/api/kafka-admin/*/*`, environment.azure.protectedResourceScopes],
+    [`${base}/api/kafka-admin/*/*/*`, environment.azure.protectedResourceScopes]
   ]);
 
   return {

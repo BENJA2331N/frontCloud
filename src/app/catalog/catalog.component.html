@@ -51,7 +51,8 @@
   </div>
 
   <!-- Editar producto: ADMIN u OPERADOR -->
-  <div *ngIf="(authService.isAdmin() || authService.isOperador()) && editandoProducto" class="create-product-box edit-product-box">
+  <div *ngIf="(authService.isAdmin() || authService.isOperador()) && editandoProducto"
+    class="create-product-box edit-product-box">
     <h3>Modificar Producto #{{ editandoProducto.id }}</h3>
     <div class="input-row">
       <div class="form-group flex-2">
@@ -100,40 +101,37 @@
           <td class="col-price">{{ p.precio | currency:'CLP':'$':'1.0-0' }}</td>
           <td>
             <div class="stock-control">
-              <button 
-                *ngIf="authService.isOperador() || authService.isAdmin()"
-                (click)="ajustarStock(p, -1)" 
-                class="btn-stock-adjust"
-                title="Disminuir stock"
-                [disabled]="p.stock <= 0">-</button>
+              <button *ngIf="authService.isOperador() || authService.isAdmin()" (click)="ajustarStock(p, -1)"
+                class="btn-stock-adjust" title="Disminuir stock" [disabled]="p.stock <= 0">-</button>
               <span class="stock-pill" [class.low-stock]="p.stock < 5">
                 {{ p.stock }} unid.
               </span>
-              <button 
-                *ngIf="authService.isOperador() || authService.isAdmin()"
-                (click)="ajustarStock(p, 1)" 
-                class="btn-stock-adjust"
-                title="Aumentar stock">+</button>
+              <button *ngIf="authService.isOperador() || authService.isAdmin()" (click)="ajustarStock(p, 1)"
+                class="btn-stock-adjust" title="Aumentar stock">+</button>
             </div>
           </td>
           <td class="actions-cell">
             <!-- Admin / Operador: Modificar producto -->
-            <button *ngIf="authService.isAdmin() || authService.isOperador()" (click)="iniciarEdicion(p)" class="btn-edit" title="Modificar producto">
+            <button *ngIf="authService.isAdmin() || authService.isOperador()" (click)="iniciarEdicion(p)"
+              class="btn-edit" title="Modificar producto">
               ✏️ Editar
             </button>
             <!-- Admin: Eliminar producto -->
-            <button *ngIf="authService.isAdmin()" (click)="eliminarProducto(p.id!)" class="btn-delete" title="Eliminar producto">
+            <button *ngIf="authService.isAdmin()" (click)="eliminarProducto(p.id!)" class="btn-delete"
+              title="Eliminar producto">
               🗑️ Eliminar
             </button>
             <!-- Admin u Operador: Crear orden con este producto -->
-            <button *ngIf="authService.isAdmin() || authService.isOperador()" (click)="pedirProducto(p)" class="btn-order-now">
+            <button *ngIf="authService.isAdmin() || authService.isOperador()" (click)="pedirProducto(p)"
+              class="btn-order-now">
               📦 Ordenar item
             </button>
             <!-- Vista Pública / Cliente: Estado de disponibilidad -->
             <span *ngIf="!authService.isAdmin() && !authService.isOperador()" class="badge-consult">
               {{ p.stock > 0 ? 'Disponible' : 'Sin stock' }}
             </span>
-            <button *ngIf="!authService.isAdmin() && !authService.isOperador()" (click)="agregarAlCarrito(p)" class="btn-order-now" [disabled]="p.stock <= 0">
+            <button *ngIf="!authService.isAdmin() && !authService.isOperador()" (click)="agregarAlCarrito(p)"
+              class="btn-order-now" [disabled]="p.stock <= 0">
               &#128722; Agregar al carrito
             </button>
           </td>

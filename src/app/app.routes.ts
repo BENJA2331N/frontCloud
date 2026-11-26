@@ -5,6 +5,7 @@ import { OrdersComponent } from './orders/orders.component';
 import { CatalogComponent } from './catalog/catalog.component';
 import { CartComponent } from './cart/cart.component';
 import { RabbitAdminComponent } from './rabbit-admin/rabbit-admin.component';
+import { KafkaAdminComponent } from './kafka-admin/kafka-admin.component';
 import { roleGuard } from './guards/role.guard';
 
 /**
@@ -20,6 +21,7 @@ export const routes: Routes = [
   { path: 'cart', component: CartComponent },
   { path: 'orders', component: OrdersComponent },
   { path: 'rabbit-admin', component: RabbitAdminComponent, canActivate: [roleGuard], data: { roles: ['ADMIN'] } },
+  { path: 'kafka-admin', component: KafkaAdminComponent, canActivate: [roleGuard], data: { roles: ['ADMIN'] } },
   { path: '', redirectTo: '/inicio', pathMatch: 'full' },
   { path: '**', redirectTo: '/inicio' }
 ];
